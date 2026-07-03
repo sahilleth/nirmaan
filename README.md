@@ -395,7 +395,7 @@ Full reference: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [CHANGELOG.md](C
 
 ```mermaid
 flowchart TD
-    U[User input] --> M[@file expansion + audit]
+    U[User input] --> M["@file expansion + audit"]
     M --> C{Compaction boundary?}
     C -->|over limit| CM[ContextManager compact]
     C -->|under limit| A
@@ -403,11 +403,11 @@ flowchart TD
     A --> L[LLM stream]
     L --> S{Tool call?}
     S -->|yes| P[Safety approval]
-    P --> T[Tool execution + sanitize]
-    T --> V[Verification ruff/tests]
+    P --> T["Tool execution + sanitize"]
+    T --> V["Verification ruff/tests"]
     V --> A
-    S -->|no| E[Events + session save]
-    E --> R[events.jsonl trace]
+    S -->|no| E["Events + session save"]
+    E --> R["events.jsonl trace"]
 ```
 
 **Approval policy**
@@ -457,7 +457,6 @@ Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 | [PLUGINS.md](docs/PLUGINS.md) | Skills, hooks, plugin layout |
 | [CURRICULUM.md](docs/CURRICULUM.md) | 20 hands-on exercises |
 | [POSITIONING.md](docs/POSITIONING.md) | Design goals vs other harnesses |
-| [INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md) | End-to-end demo script for interviews |
 
 ---
 
