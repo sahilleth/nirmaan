@@ -1,0 +1,85 @@
+# Nirmaan unified configuration
+# Copy to nirmaan.yaml or .nirmaan/nirmaan.yaml
+
+llm:
+  provider: groq          # groq | openai | vllm | ollama
+  model: openai/gpt-oss-120b
+  temperature: 0.3
+  max_context_tokens: 12000
+
+features:
+  compaction: true
+  sanitization: true
+  subagents: true
+  skills: true
+  hooks: true
+  mcp: false
+  verification: true
+  memory: true
+  telemetry: false
+
+telemetry:
+  enabled: false
+  service_name: nirmaan
+  endpoint: http://localhost:4318/v1/traces
+  headers: {}
+
+verification:
+  enabled: true
+  after_edit:
+    - ruff check {path}
+  after_write: []
+
+ablation:
+  compaction: true
+  sanitization: true
+  subagents: true
+  skills: true
+  verification: true
+  memory: true
+
+hooks:
+  pre_turn: []
+  post_turn: []
+  pre_tool: []
+  post_tool: []
+
+skills:
+  active: []
+
+subagents:
+  max_parallel: 2
+  roles: [worker, critic]
+
+memory:
+  max_entries: 100
+
+sandbox:
+  enabled: true
+  seccomp: true          # Linux: PR_SET_NO_NEW_PRIVS only (not full seccomp BPF)
+  block_network: true    # macOS: sandbox-exec denies network
+  allow_patterns: []
+
+graph:
+  enabled: true
+  auto_index: true
+  max_files: 500
+
+policy_learn:
+  enabled: true
+  use_learned: true
+
+cache:
+  enabled: true
+  prompt_cache_key: null
+  stable_system: true
+  log_stats: true
+  cache_aware_compaction: true
+
+mcp:
+  servers: {}
+  # Example (requires pip install -e ".[mcp]" and Node.js for npx):
+  # filesystem:
+  #   command: npx
+  #   args: ["-y", "@modelcontextprotocol/server-filesystem", "."]
+  #   env: {}

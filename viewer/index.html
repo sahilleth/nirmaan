@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nirmaan Trace Viewer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
+    aside { background: #111; color: #eee; padding: 1rem; overflow: auto; }
+    main { padding: 1rem; overflow: auto; }
+    .event { border-left: 4px solid #666; padding: .5rem 1rem; margin-bottom: .5rem; background: #f7f7f7; }
+    .event.turn_start, .event.turn_end { border-color: #2563eb; }
+    .event.tool_call, .event.tool_result { border-color: #16a34a; }
+    .event.compact { border-color: #ca8a04; }
+    .event.cache_stats { border-color: #7c3aed; }
+    .event.error, .event.hook_block { border-color: #dc2626; }
+    pre { white-space: pre-wrap; font-size: 12px; }
+    h1 { font-size: 1.1rem; }
+    label { display: block; margin-top: .75rem; font-size: 12px; opacity: .8; }
+    button { margin-top: .75rem; width: 100%; padding: .55rem; cursor: pointer; border: 0; border-radius: 6px; background: #2563eb; color: #fff; font-weight: 600; }
+    button:hover { background: #1d4ed8; }
+    .status { font-size: 12px; margin-top: .75rem; padding: .5rem; border-radius: 6px; background: #1f2937; }
+    .status.ok { color: #86efac; }
+    .status.err { color: #fca5a5; }
+    .empty { color: #666; padding: 2rem; }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>Nirmaan Trace Viewer</h1>
+    <p id="intro">Run <code>./demo</code> from the project root for a one-command demo.</p>
+    <button type="button" id="load-demo">Load demo trace</button>
+    <label>Or choose a file<input type="file" id="file" accept=".jsonl,.json" /></label>
+    <div id="status" class="status">Waiting for trace…</div>
+    <div id="stats"></div>
+  </aside>
+  <main id="timeline"><p class="empty">Events will appear here.</p></main>
+  <script src="demo-data.js"></script>
+  <script>
+    const stats = document.getElementById('stats');
+    const timeline = document.getElementById('timeline');
+    const statusEl = document.getElementById('status');
+
+    function setStatus(msg, ok) {
+      statusEl.textContent = msg;
+      statusEl.className = 'status ' + (ok ? 'ok' : 'err');
+    }
+
+    function normalizeEvents(data) {
+      if (!Array.isArray(data)) return [];
+      if (data.length && data[0] && data[0].kind) return data;
+      if (data.length && Array.isArray(data[0])) return data[0];
+      return data.map(d => d.event || d);
+    }
+
+    function parseFile(name, text) {
+      if (name.endsWith('.jsonl')) {
+        return text.split('\n').filter(Boolean).map(l => JSON.parse(l));
+      }
+      return normalizeEvents(JSON.parse(text));
+    }
+
+    function render(events) {
+      if (!events.length) {
+        timeline.innerHTML = '<p class="empty">No events in trace.</p>';
+        stats.innerHTML = '';
+        return;
+      }
+      const kinds = {};
+      events.forEach(e => kinds[e.kind] = (kinds[e.kind] || 0) + 1);
+      stats.innerHTML = `<p>${events.length} events</p><pre>${JSON.stringify(kinds, null, 2)}</pre>`;
+      timeline.innerHTML = events.map(e => `
+        <div class="event ${e.kind}">
+          <strong>${e.ts || ''} · ${e.kind}</strong>
+          <pre>${JSON.stringify(e.data || {}, null, 2)}</pre>
+        </div>`).join('');
+    }
+
+    async function loadDemoTrace() {
+      if (window.NIRMAAN_DEMO_TRACE) {
+        const events = normalizeEvents(window.NIRMAAN_DEMO_TRACE);
+        render(events);
+        setStatus(`Loaded demo trace (${events.length} events)`, true);
+        return;
+      }
+      if (location.protocol === 'file:') {
+        setStatus('Run ./demo to generate demo-data.js, or choose a file below', false);
+        return;
+      }
+      setStatus('Loading demo-trace.json…', true);
+      try {
+        const res = await fetch('demo-trace.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('demo-trace.json not found — run ./demo first');
+        const events = normalizeEvents(await res.json());
+        render(events);
+        setStatus(`Loaded demo trace (${events.length} events)`, true);
+      } catch (err) {
+        setStatus(err.message, false);
+        timeline.innerHTML = '<p class="empty">From the project folder run:<br><code>./demo</code></p>';
+      }
+    }
+
+    document.getElementById('load-demo').addEventListener('click', loadDemoTrace);
+    document.getElementById('file').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const events = parseFile(file.name, await file.text());
+        render(events);
+        setStatus(`Loaded ${file.name} (${events.length} events)`, true);
+      } catch (err) {
+        setStatus('Could not parse file: ' + err.message, false);
+      }
+    });
+
+    if (window.NIRMAAN_DEMO_TRACE) {
+      const events = normalizeEvents(window.NIRMAAN_DEMO_TRACE);
+      render(events);
+      setStatus(`Loaded demo trace (${events.length} events)`, true);
+    } else if (new URLSearchParams(location.search).get('demo') === '1') {
+      loadDemoTrace();
+    }
+  </script>
+</body>
+</html>

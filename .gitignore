@@ -1,0 +1,23 @@
+.venv/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.env
+nirmaan.yaml
+
+# Local runtime state (keep bundled examples/plugins/skills)
+.nirmaan/sessions/
+.nirmaan/audit.jsonl
+.nirmaan/memory.jsonl
+.nirmaan/traces.json
+.nirmaan/bench-*.json
+.nirmaan/demo-trace.json
+.nirmaan/hooks.json
+.nirmaan/mcp.json
+.nirmaan/nirmaan.yaml
+
+viewer/demo-trace.json
+viewer/demo-data.js

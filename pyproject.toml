@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nirmaan"
+version = "0.9.0"
+description = "Terminal-based model-agnostic AI coding agent harness"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Nirmaan contributors" }]
+dependencies = [
+    "groq>=0.9.0",
+    "openai>=1.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8.0",
+]
+mcp = [
+    "mcp>=1.0",
+]
+otel = [
+    "opentelemetry-sdk>=1.20",
+    "opentelemetry-exporter-otlp-proto-http>=1.20",
+]
+
+[project.urls]
+Homepage = "https://github.com/sahilleth/nirmaan"
+Documentation = "https://github.com/sahilleth/nirmaan#readme"
+Repository = "https://github.com/sahilleth/nirmaan"
+Issues = "https://github.com/sahilleth/nirmaan/issues"
+
+[project.scripts]
+nirmaan = "nirmaan.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nirmaan"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: live LLM API tests (requires API key / running server)",
+]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/nirmaan/constants.py" = ["E501"]

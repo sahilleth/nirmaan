@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# One-command Nirmaan demo: install (if needed), run mock trace, open viewer.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+
+PY="${PY:-python3}"
+if ! command -v "$PY" >/dev/null 2>&1; then
+  echo "Error: python3 not found. Install Python 3.10+ and retry." >&2
+  exit 1
+fi
+
+if [[ ! -d .venv ]]; then
+  echo "→ Creating virtualenv (.venv)…"
+  "$PY" -m venv .venv
+fi
+
+# shellcheck disable=SC1091
+source .venv/bin/activate
+
+if ! python -c "import nirmaan" >/dev/null 2>&1; then
+  echo "→ Installing nirmaan (editable)…"
+  pip install -q -e .
+fi
+
+echo "→ Running mock agent session…"
+nirmaan demo
+
+VIEWER_HTML="$ROOT/viewer/index.html"
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  open "$VIEWER_HTML"
+elif command -v xdg-open >/dev/null 2>&1; then
+  xdg-open "$VIEWER_HTML"
+else
+  echo "Open in your browser: file://${VIEWER_HTML}"
+fi
+
+echo ""
+echo "✓ Demo trace: .nirmaan/sessions/demo-session/events.jsonl"
+echo "✓ Viewer data: viewer/demo-data.js (8 events, embedded — no server needed)"
+echo "✓ Opened:      viewer/index.html"
+echo ""
+echo "If the page looks stale, refresh (Cmd+R)."
